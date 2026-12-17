@@ -1,78 +1,134 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 // Smooth sine-like wave: crests near x=257 and x=1247, trough near x=752.
-// The viewBox height below is cropped to the curve, so no empty space is left under it.
 const wave = "M-238 235 C -40 235 59 60 257 60 S 554 235 752 235 S 1049 60 1247 60 S 1544 235 1742 235";
-const COPIES = 3;
-const SPEED = 60; // SVG units per second
+const SPEED = 60; // wave units per second
+const WIDTH = 1440;
+const HEIGHT = 296;
+const GAP = "\u00a0\u00a0\u00a0•\u00a0\u00a0\u00a0";
 
 export default function Ribbon({ items }: { items: string[] }) {
-  const textRef = useRef<SVGTextElement>(null);
-  const pathRef = useRef<SVGTextPathElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const wide = window.matchMedia("(min-width: 48rem)");
-    let frame = 0;
-    let start: number | null = null;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
 
-    const move = (time: number) => {
-      start ??= time;
-      // Only animate the wave when it is visible (not on phones)
-      if (wide.matches) {
-        // Width of one copy; wrapping at this point makes the loop seamless
-        const length = (textRef.current?.getComputedTextLength() ?? 0) / COPIES;
-        if (length) {
-          const offset = -((((time - start) / 1000) * SPEED) % length);
-          pathRef.current?.setAttribute("startOffset", String(offset));
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const css = getComputedStyle(canvas);
+    const mint = css.getPropertyValue("--color-mint-400").trim();
+    const dark = css.getPropertyValue("--color-forest-950").trim();
+    const font = `600 24px ${css.fontFamily}`;
+
+    // Sample the curve once, one point per unit of length
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", wave);
+    const total = Math.floor(path.getTotalLength());
+    const points = Array.from({ length: total + 1 }, (_, i) => path.getPointAtLength(i));
+    const shape = new Path2D(wave);
+
+    let glyphs: { char: string; x: number; width: number; color: string }[] = [];
+    let loop = 0; // length of one copy of the text
+    let middle = 0; // shifts the text to the vertical centre of the ribbon
+    let scale = 1;
+    let frame = 0;
+    let visible = true;
+    let disposed = false;
+
+    const measure = () => {
+      ctx.font = font;
+      glyphs = [];
+      loop = 0;
+      for (const item of items) {
+        for (const [text, color] of [[item, dark], [GAP, "#fff"]]) {
+          for (const char of Array.from(text)) {
+            const width = ctx.measureText(char).width;
+            glyphs.push({ char, x: loop, width, color });
+            loop += width;
+          }
         }
       }
-      frame = requestAnimationFrame(move);
+      middle = ctx.measureText("x").actualBoundingBoxAscent / 2;
     };
 
-    frame = requestAnimationFrame(move);
-    return () => cancelAnimationFrame(frame);
-  }, []);
+    const draw = (time: number) => {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      ctx.strokeStyle = mint;
+      ctx.lineWidth = 66;
+      ctx.stroke(shape);
+      if (!loop) return;
+
+      ctx.font = font;
+      const offset = still ? 0 : -(((time / 1000) * SPEED) % loop);
+      for (let start = offset; start < total; start += loop) {
+        for (const g of glyphs) {
+          const s = start + g.x + g.width / 2;
+          if (s < 0 || s > total) continue;
+          const i = Math.min(Math.floor(s), total - 1);
+          const a = points[i];
+          const b = points[i + 1];
+          const t = s - i;
+          const angle = Math.atan2(b.y - a.y, b.x - a.x);
+          const cos = Math.cos(angle) * scale;
+          const sin = Math.sin(angle) * scale;
+          ctx.setTransform(cos, sin, -sin, cos, (a.x + (b.x - a.x) * t) * scale, (a.y + (b.y - a.y) * t) * scale);
+          ctx.fillStyle = g.color;
+          ctx.fillText(g.char, -g.width / 2, middle);
+        }
+      }
+    };
+
+    const tick = (time: number) => {
+      draw(time);
+      frame = requestAnimationFrame(tick);
+    };
+
+    const play = () => {
+      cancelAnimationFrame(frame);
+      if (still) draw(0);
+      else if (visible) frame = requestAnimationFrame(tick);
+    };
+
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * ratio);
+      canvas.height = Math.round((canvas.width * HEIGHT) / WIDTH);
+      scale = canvas.width / WIDTH;
+      play();
+    };
+
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(canvas);
+    const views = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      play();
+    });
+    views.observe(canvas);
+
+    // Measure after the web font has loaded, so the letter spacing is right
+    document.fonts.load(font).finally(() => {
+      if (disposed) return;
+      measure();
+      play();
+    });
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      views.disconnect();
+    };
+  }, [items]);
 
   return (
-    <div aria-hidden="true">
-      {/* Mobile: straight ribbon */}
-      <div className="mt-4 overflow-hidden bg-mint-400 py-3 md:hidden">
-        <div className="flex w-max animate-[ribbon_20s_linear_infinite] motion-reduce:animate-none">
-          {[0, 1].map((group) => (
-            <div key={group} className="flex shrink-0 whitespace-nowrap text-base font-semibold text-forest-950">
-              {[...items, ...items].map((item, i) => (
-                <Fragment key={i}>
-                  <span>{item}</span>
-                  <span className="px-4 text-white">•</span>
-                </Fragment>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Tablet and desktop: wave */}
-      <svg
-        viewBox="0 0 1440 296"
-        className="relative left-1/2 mt-12 hidden w-full min-w-[60rem] -translate-x-1/2 md:block"
-      >
-        <path id="ribbon" d={wave} fill="none" stroke="var(--color-mint-400)" strokeWidth="66" />
-        <text ref={textRef} className="fill-forest-950 text-2xl font-semibold" dominantBaseline="middle">
-          <textPath ref={pathRef} href="#ribbon">
-            {Array.from({ length: COPIES }, (_, copy) =>
-              items.map((item) => (
-                <Fragment key={`${copy}-${item}`}>
-                  <tspan>{item}</tspan>
-                  <tspan className="fill-white">{"\u00a0\u00a0\u00a0•\u00a0\u00a0\u00a0"}</tspan>
-                </Fragment>
-              ))
-            )}
-          </textPath>
-        </text>
-      </svg>
-    </div>
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="relative left-1/2 mt-4 -mb-5 block aspect-[1440/296] w-full min-w-[60rem] -translate-x-1/2 md:mt-12 md:mb-0"
+    />
   );
 }
