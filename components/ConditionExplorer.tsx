@@ -23,6 +23,15 @@ function Details({ slug, name, text }: { slug: string; name: string; text: strin
   );
 }
 
+function ExploreButtons({ className }: { className: string }) {
+  return (
+    <div className={`flex-col gap-3 sm:flex-row ${className}`}>
+      <Link href="/what-we-treat" className="btn btn-primary rounded-full">Explore All Conditions</Link>
+      <Link href="/services" className="btn btn-ghost rounded-full">Explore Our Services</Link>
+    </div>
+  );
+}
+
 export default function ConditionExplorer() {
   const [index, setIndex] = useState(0);
   const current = items[index];
@@ -44,51 +53,49 @@ export default function ConditionExplorer() {
             <h2 id="conditions-title" className="font-sans text-title font-bold tracking-tight">What we treat</h2>
             <p className="mt-3 text-white/75">Choose what’s bothering you.</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/what-we-treat" className="btn btn-primary rounded-full">Explore All Conditions</Link>
-            <Link href="/services" className="btn btn-ghost rounded-full">Explore Our Services</Link>
-          </div>
+          {/* Desktop buttons, beside the heading */}
+          <ExploreButtons className="hidden lg:flex" />
         </div>
 
         <div className="relative mt-10 lg:min-h-[29.5rem]">
           <div className="lg:w-[41%] lg:rounded-[2rem] lg:bg-forest-950 lg:p-3">
             <div className="relative">
-            {/* Highlight: same height as a row, so it moves by whole rows and stays centred */}
-            <div
-              aria-hidden="true"
-              className={`absolute inset-x-0 top-0 hidden h-16 rounded-full bg-mint-400 transition-transform duration-500 lg:block ${ease}`}
-              style={{ transform: `translateY(${index * 100}%)` }}
-            />
-            <ul className="relative">
-              {items.map((c, i) => {
-                const open = i === index;
-                return (
-                  <li key={c.slug} className="border-b border-white/10 lg:border-0">
-                    <h3 className="font-sans">
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        onClick={(e) => select(i, e.currentTarget)}
-                        onPointerEnter={(e) => e.pointerType === "mouse" && window.innerWidth >= 1024 && setIndex(i)}
-                        className={`my-1 flex min-h-14 w-full scroll-mt-24 items-center justify-between gap-3 rounded-full px-5 text-left text-lg font-semibold transition-colors duration-300 lg:my-0 lg:h-16 lg:min-h-0 lg:text-xl ${open ? "bg-mint-400 text-forest-950 lg:bg-transparent" : "text-white/70 hover:text-white"}`}>
-                        {c.name}
-                        <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full transition duration-500 ${open ? "rotate-90 bg-forest-950 text-mint-400 lg:rotate-0" : "border border-white/15"}`}>→</span>
-                      </button>
-                    </h3>
+              {/* Highlight: same height as a row, so it moves by whole rows and stays centred */}
+              <div
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 hidden h-16 rounded-full bg-mint-400 transition-transform duration-500 lg:block ${ease}`}
+                style={{ transform: `translateY(${index * 100}%)` }}
+              />
+              <ul className="relative">
+                {items.map((c, i) => {
+                  const open = i === index;
+                  return (
+                    <li key={c.slug} className="border-b border-white/10 lg:border-0">
+                      <h3 className="font-sans">
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          onClick={(e) => select(i, e.currentTarget)}
+                          onPointerEnter={(e) => e.pointerType === "mouse" && window.innerWidth >= 1024 && setIndex(i)}
+                          className={`my-1 flex min-h-14 w-full scroll-mt-24 items-center justify-between gap-3 rounded-full px-5 text-left text-lg font-semibold transition-colors duration-300 lg:my-0 lg:h-16 lg:min-h-0 lg:text-xl ${open ? "bg-mint-400 text-forest-950 lg:bg-transparent" : "text-white/70 hover:text-white"}`}>
+                          {c.name}
+                          <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full transition duration-500 ${open ? "rotate-90 bg-forest-950 text-mint-400 lg:rotate-0" : "border border-white/15"}`}>→</span>
+                        </button>
+                      </h3>
 
-                    {/* Phone panel: height animates open and closed */}
-                    <div inert={!open} className={`grid transition-[grid-template-rows,opacity] duration-500 lg:hidden ${ease} ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                      <div className="overflow-hidden">
-                        <div className="relative isolate my-3 flex min-h-96 flex-col justify-end overflow-hidden rounded-3xl p-3">
-                          <Image src={c.image} alt="" fill sizes="90vw" className="-z-10 object-cover" />
-                          <Details slug={c.slug} name={c.name} text={c.text} />
+                      {/* Phone panel: height animates open and closed */}
+                      <div inert={!open} className={`grid transition-[grid-template-rows,opacity] duration-500 lg:hidden ${ease} ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                        <div className="overflow-hidden">
+                          <div className="relative isolate my-3 flex min-h-96 flex-col justify-end overflow-hidden rounded-3xl p-3">
+                            <Image src={c.image} alt="" fill sizes="90vw" className="-z-10 object-cover" />
+                            <Details slug={c.slug} name={c.name} text={c.text} />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </div>
 
@@ -110,6 +117,8 @@ export default function ConditionExplorer() {
           </div>
         </div>
 
+        {/* Mobile and tablet buttons, under the list */}
+        <ExploreButtons className="mt-8 flex lg:hidden" />
       </div>
     </section>
   );

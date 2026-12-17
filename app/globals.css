@@ -22,7 +22,11 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
+    html {
+    scroll-behavior: smooth;
+    background-color: var(--color-forest-900); /* dark, if any gap shows at the top */
+    overscroll-behavior-y: none; /* stops the bounce that reveals the gap */
+  }
   body { @apply bg-white font-sans text-forest-900 antialiased; }
   h1, h2, h3 { @apply font-display font-semibold text-balance; }
   :focus-visible { outline: 3px solid var(--color-sage-500); outline-offset: 3px; }

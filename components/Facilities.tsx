@@ -23,7 +23,7 @@ export default function Facilities() {
       aria-labelledby="facilities-title"
       // --head = height of the pinned header block on mobile
       // --gap  = space between header and last card once everything has scrolled free
-      className="section scroll-mt-20 [--gap:3rem] [--head:16rem] max-sm:pb-16!"
+      className="section scroll-mt-20 [--gap:3rem] [--head:13rem] max-sm:pb-16!"
     >
       <div
         // --tail = last card height (17rem) + --gap. Header and cards release at the same time
@@ -40,7 +40,8 @@ export default function Facilities() {
               {facilities.body}
             </p>
           </div>
-          <Link href={facilities.cta.href} className="btn btn-primary shrink-0 self-start rounded-full lg:self-auto">
+          {/* Desktop button, beside the heading */}
+          <Link href={facilities.cta.href} className="btn btn-primary hidden shrink-0 rounded-full lg:inline-flex">
             {facilities.cta.label}
           </Link>
         </div>
@@ -67,6 +68,13 @@ export default function Facilities() {
             </li>
           ))}
         </ul>
+      </div>
+
+      {/* Mobile and tablet button, under the cards. Outside the box above so the sticky effect still works */}
+      <div className="container-page pt-8 lg:hidden">
+        <Link href={facilities.cta.href} className="btn btn-primary w-full rounded-full sm:w-auto">
+          {facilities.cta.label}
+        </Link>
       </div>
     </section>
   );

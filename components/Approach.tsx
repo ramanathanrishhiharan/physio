@@ -11,6 +11,15 @@ const tiles = [
   { color: "bg-forest-900 text-white", place: "lg:col-start-3 lg:row-start-2" },
 ];
 
+function ApproachButtons({ className }: { className: string }) {
+  return (
+    <div className={`flex-col gap-3 sm:flex-row ${className}`}>
+      <Link href={approach.guide.href} className="btn btn-primary rounded-full">{approach.guide.label}</Link>
+      <a href={BOOKING_HREF} className="btn rounded-full border border-forest-900/30 hover:bg-forest-900/5">{approach.assessment}</a>
+    </div>
+  );
+}
+
 export default function Approach() {
   return (
     <section id="approach" aria-labelledby="approach-title" className="section scroll-mt-20 bg-sand-100">
@@ -20,12 +29,12 @@ export default function Approach() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <h2 id="approach-title" className="font-sans text-title font-bold leading-tight tracking-tight">{approach.title}</h2>
             <p className="mt-6 max-w-md leading-7 text-ink-600">{approach.body}</p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href={approach.guide.href} className="btn btn-primary rounded-full">{approach.guide.label}</Link>
-              <a href={BOOKING_HREF} className="btn rounded-full border border-forest-900/30 hover:bg-forest-900/5">{approach.assessment}</a>
-            </div>
+            {/* Desktop buttons, under the paragraph */}
+            <ApproachButtons className="mt-9 hidden lg:flex" />
           </div>
           <ApproachThread />
+          {/* Mobile and tablet buttons, under the steps */}
+          <ApproachButtons className="flex lg:hidden" />
         </div>
 
         <h3 className="mt-20 text-center font-sans text-title font-bold leading-tight tracking-tight">{approach.numbersTitle}</h3>

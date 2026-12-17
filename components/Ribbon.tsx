@@ -128,7 +128,7 @@ export default function Ribbon({ items }: { items: string[] }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="relative left-1/2 mt-4 -mb-5 block aspect-[1440/296] w-full min-w-[60rem] -translate-x-1/2 md:mt-12 md:mb-0"
+      className="relative left-1/2 -mt-8 -mb-5 block aspect-[1440/296] w-full min-w-[60rem] -translate-x-1/2 sm:mt-4 md:mt-12 md:mb-0"
     />
   );
 }

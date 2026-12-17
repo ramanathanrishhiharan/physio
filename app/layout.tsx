@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Manrope, Newsreader } from "next/font/google";
+import Navbar from "@/components/Navbar";
 import "./globals.css";
 
 const display = Newsreader({ subsets: ["latin"], axes: ["opsz"], variable: "--font-newsreader" });
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${hand.variable}`}>
+      
       <body>{children}</body>
     </html>
   );

@@ -27,10 +27,10 @@ export default function Navbar() {
   return (
     // -mb-20 pulls the page up under the bar, so the hero starts at the very top of the screen
     <header
-      className={`sticky top-0 z-50 -mb-20 border-b text-sand-100 transition-colors duration-300 motion-reduce:transition-none ${
-        solid ? "border-white/10 bg-forest-900" : "border-transparent bg-transparent"
-      }`}
-    >
+  className={`sticky top-0 z-50 -mb-20 border-b text-sand-100 transition-colors duration-300 motion-reduce:transition-none before:pointer-events-none before:absolute before:inset-x-0 before:bottom-[calc(100%-2px)] before:h-24 before:bg-forest-900 ${
+    solid ? "border-white/10 bg-forest-900" : "border-transparent bg-transparent"
+  }`}
+>
       <nav aria-label="Main" className="container-page flex h-20 items-center justify-between">
         <a href="#home" className="flex items-center gap-3 font-display text-2xl font-semibold">
   <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white">
