@@ -10,7 +10,7 @@ export const navLinks = [
 
 export const hero = {
   label: "Physiotherapy & Holistic Medicine",
-  title: "11 years of helping people move better.",
+  title: "11 Years of helping people move better.",
   body: "From everyday aches to life-changing injuries, we’ve helped over 1,000 patients get back to doing what they love, with care that’s personal to every recovery.",
   primary: "Book an Appointment",
   secondary: "Discover How We Help",

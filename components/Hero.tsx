@@ -32,7 +32,7 @@ export default function Hero() {
 
       <div className="container-page pt-32 lg:pt-40">
         <div className="flex flex-col items-center text-center">
-          <h1 className="mx-auto w-full max-w-5xl font-sans text-[2.5rem] font-bold uppercase leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="mx-auto w-full max-w-5xl font-sans text-[2.5rem] font-bold  leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl">
             {hero.title}
           </h1>
           <p className="mx-auto mt-5 w-full max-w-2xl text-[15px] leading-6 text-white/90 md:mt-7 md:text-base md:leading-7">

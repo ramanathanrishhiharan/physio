@@ -89,3 +89,7 @@
   --from: calc(-50% - 0.5rem);
   --rot: 6deg;
 }
+
+@keyframes ribbon {
+  to { transform: translateX(-50%); }
+}

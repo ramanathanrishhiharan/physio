@@ -14,16 +14,20 @@ export default function Ribbon({ items }: { items: string[] }) {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wide = window.matchMedia("(min-width: 48rem)");
     let frame = 0;
     let start: number | null = null;
 
     const move = (time: number) => {
       start ??= time;
-      // Width of one copy; wrapping at this point makes the loop seamless
-      const length = (textRef.current?.getComputedTextLength() ?? 0) / COPIES;
-      if (length) {
-        const offset = -((((time - start) / 1000) * SPEED) % length);
-        pathRef.current?.setAttribute("startOffset", String(offset));
+      // Only animate the wave when it is visible (not on phones)
+      if (wide.matches) {
+        // Width of one copy; wrapping at this point makes the loop seamless
+        const length = (textRef.current?.getComputedTextLength() ?? 0) / COPIES;
+        if (length) {
+          const offset = -((((time - start) / 1000) * SPEED) % length);
+          pathRef.current?.setAttribute("startOffset", String(offset));
+        }
       }
       frame = requestAnimationFrame(move);
     };
@@ -33,24 +37,42 @@ export default function Ribbon({ items }: { items: string[] }) {
   }, []);
 
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1440 296"
-      className="relative left-1/2 mt-4 -mb-5 block w-full min-w-[60rem] -translate-x-1/2 md:mt-12 md:mb-0"
-    >
-      <path id="ribbon" d={wave} fill="none" stroke="var(--color-mint-400)" strokeWidth="66" />
-      <text ref={textRef} className="fill-forest-950 text-2xl font-semibold" dominantBaseline="middle">
-        <textPath ref={pathRef} href="#ribbon">
-          {Array.from({ length: COPIES }, (_, copy) =>
-            items.map((item) => (
-              <Fragment key={`${copy}-${item}`}>
-                <tspan>{item}</tspan>
-                <tspan className="fill-white">{"\u00a0\u00a0\u00a0•\u00a0\u00a0\u00a0"}</tspan>
-              </Fragment>
-            ))
-          )}
-        </textPath>
-      </text>
-    </svg>
+    <div aria-hidden="true">
+      {/* Mobile: straight ribbon */}
+      <div className="mt-4 overflow-hidden bg-mint-400 py-3 md:hidden">
+        <div className="flex w-max animate-[ribbon_20s_linear_infinite] motion-reduce:animate-none">
+          {[0, 1].map((group) => (
+            <div key={group} className="flex shrink-0 whitespace-nowrap text-base font-semibold text-forest-950">
+              {[...items, ...items].map((item, i) => (
+                <Fragment key={i}>
+                  <span>{item}</span>
+                  <span className="px-4 text-white">•</span>
+                </Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Tablet and desktop: wave */}
+      <svg
+        viewBox="0 0 1440 296"
+        className="relative left-1/2 mt-12 hidden w-full min-w-[60rem] -translate-x-1/2 md:block"
+      >
+        <path id="ribbon" d={wave} fill="none" stroke="var(--color-mint-400)" strokeWidth="66" />
+        <text ref={textRef} className="fill-forest-950 text-2xl font-semibold" dominantBaseline="middle">
+          <textPath ref={pathRef} href="#ribbon">
+            {Array.from({ length: COPIES }, (_, copy) =>
+              items.map((item) => (
+                <Fragment key={`${copy}-${item}`}>
+                  <tspan>{item}</tspan>
+                  <tspan className="fill-white">{"\u00a0\u00a0\u00a0•\u00a0\u00a0\u00a0"}</tspan>
+                </Fragment>
+              ))
+            )}
+          </textPath>
+        </text>
+      </svg>
+    </div>
   );
 }

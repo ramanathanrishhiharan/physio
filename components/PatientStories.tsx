@@ -6,7 +6,7 @@ import { patientPhotos, stories } from "@/content/Home";
 const notes = [
   { place: "lg:col-span-5 lg:col-start-1 lg:row-start-1", tilt: "-rotate-[1.5deg] lg:-rotate-2", tape: "bg-mint-400/70 -rotate-3" },
   { place: "lg:col-span-5 lg:col-start-7 lg:row-start-1 lg:mt-24", tilt: "rotate-[1.5deg] lg:rotate-2", tape: "bg-sage-500/60 rotate-2" },
-  { place: "lg:col-span-5 lg:col-start-3 lg:row-start-2 lg:-mt-6", tilt: "-rotate-1", tape: "bg-mint-400/70 rotate-3" },
+  { place: "lg:col-span-6 lg:col-start-4 lg:row-start-2 lg:-mt-6", tilt: "-rotate-1", tape: "bg-mint-400/70 rotate-3" },
 ];
 
 export default function PatientStories() {
@@ -16,6 +16,10 @@ export default function PatientStories() {
         <div className="mx-auto max-w-2xl text-center">
           <h2 id="stories-title" className="font-sans text-title font-bold leading-tight tracking-tight">{stories.title}</h2>
           <p className="mt-5 leading-7 text-ink-600">{stories.body}</p>
+          {/* Desktop: button under the description */}
+          <Link href={stories.cta.href} className="btn btn-primary mt-8 hidden rounded-full lg:inline-flex">
+            {stories.cta.label}
+          </Link>
         </div>
 
         <ul className="mt-20 grid gap-16 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-10">
@@ -49,9 +53,9 @@ export default function PatientStories() {
             );
           })}
 
-          {/* Last spot on the board */}
-          <li className="flex lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:items-center">
-            <Link href={stories.cta.href} className="btn btn-primary mx-auto rounded-full lg:mx-0">{stories.cta.label}</Link>
+          {/* Mobile and tablet: button after the cards */}
+          <li className="flex justify-center lg:hidden">
+            <Link href={stories.cta.href} className="btn btn-primary rounded-full">{stories.cta.label}</Link>
           </li>
         </ul>
       </div>
