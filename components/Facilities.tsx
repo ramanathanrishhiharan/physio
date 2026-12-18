@@ -61,9 +61,10 @@ export default function Facilities() {
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
               />
-              <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white p-4 text-forest-950">
+              {/* Soft dark fade instead of a white box, so the photo stays visible */}
+              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-forest-950/90 via-forest-950/55 to-transparent px-5 pb-5 pt-16 text-white">
                 <h3 className="font-sans text-lg font-bold leading-snug">{f.name}</h3>
-                <p className="mt-1 text-sm leading-6 text-ink-600">{f.text}</p>
+                <p className="mt-1 text-sm leading-6 text-white/85">{f.text}</p>
               </div>
             </li>
           ))}

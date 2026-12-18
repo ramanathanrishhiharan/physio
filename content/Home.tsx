@@ -150,7 +150,14 @@ export const facilities = {
   ],
 };
 // Your own photo per facility, e.g. { pool: "/pool.jpg" }
-export const facilityImages: Record<string, string> = {};
+export const facilityImages: Record<string, string> = {
+  welcome: "/fas2.png",   // reception area with the paintings
+  rooms: "/fas4.png",     // therapist treating a patient
+  pool: "/fas3.png",
+  rehab: "/fas5.png",     // exercising with a resistance band
+  wellness: "/fas1.png",  // open terrace
+  courtyard: "/fas6.png", // umbrellas and pool
+};
 
 /* ───────── Section 7: Patient reviews ───────── */
 // Short excerpts taken word for word from the full reviews.
